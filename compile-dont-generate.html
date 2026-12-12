@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compile, don’t generate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E6ECF1; --surface:#F7F9FB; --ink:#14213D; --muted:#55627A;
+  --bar:#B9C6D3; --signal:#E8A400; --teal:#1F7A6E; --line:#C9D3DD;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1626; --surface:#16213A; --ink:#E6ECF1; --muted:#9AA8BF;
+    --bar:#33445F; --signal:#F2B705; --teal:#4FC1AE; --line:#2A3A55;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1626; --surface:#16213A; --ink:#E6ECF1; --muted:#9AA8BF;
+  --bar:#33445F; --signal:#F2B705; --teal:#4FC1AE; --line:#2A3A55;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(16px,4vw,40px)}
+h1{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-weight:700;
+  font-size:clamp(1.3rem,3vw,1.75rem);margin:0 0 .25rem;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 1.25rem;max-width:62ch}
+
+.stage{position:relative;container-type:inline-size;aspect-ratio:16/9;background:var(--surface);
+  border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+@media (max-width:620px){.stage{aspect-ratio:4/5}}
+.scene{position:absolute;inset:0;padding:6cqw 7cqw;display:flex;flex-direction:column;justify-content:center;opacity:0}
+.display{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-weight:800;letter-spacing:-.025em;line-height:1.02;margin:0}
+
+/* Scene 1 */
+#s1 .display{font-size:6.4cqw}
+#s1 .t1{color:var(--muted);font-weight:500}
+@container (max-width:620px){#s1 .display{font-size:10cqw}}
+
+/* Scene 2 */
+#s2{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto 1fr;gap:2cqw 5cqw;align-content:center}
+#s2 .q{grid-column:1/-1;font-size:2.6cqw;margin:0;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:1.6cqw;height:24cqw;border-bottom:2px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--bar);transform-origin:bottom;transform:scaleY(0)}
+.bar span{font-size:1.5cqw;color:var(--muted);margin-top:.6cqw;position:absolute;bottom:-2.6cqw}
+.bar{position:relative}
+.hero{align-self:end}
+.hero .num{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:13cqw;line-height:.9;letter-spacing:-.04em}
+.hero p{font-size:1.9cqw;margin:.8cqw 0 0;max-width:24ch}
+.note{position:absolute;right:3cqw;bottom:2.4cqw;font-size:1.3cqw;color:var(--muted);margin:0}
+@container (max-width:620px){
+  #s2{grid-template-columns:1fr;gap:4cqw}
+  #s2 .q{font-size:4.6cqw}
+  .chart{height:40cqw}
+  .bar span{font-size:3cqw;bottom:-5cqw}
+  .hero .num{font-size:20cqw}
+  .hero p{font-size:3.8cqw}
+  .note{font-size:2.6cqw}
+}
+
+/* Scene 3 */
+.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:2.3cqw;margin:0;
+  background:var(--bg);border-radius:12px;padding:2.4cqw 3cqw;overflow:hidden}
+.code div{opacity:0;padding:.3cqw .8cqw;border-radius:6px}
+.code .c{color:var(--muted)}
+.code .v{color:var(--teal);font-weight:500}
+.cap{font-size:2.3cqw;margin:2.4cqw 0 0;max-width:40ch}
+@container (max-width:620px){.code{font-size:3.4cqw}.cap{font-size:4.2cqw}}
+
+/* Scene 4 */
+#s4{align-items:center}
+.slide{width:72%;aspect-ratio:16/9;background:var(--bg);border-radius:10px;border:1px solid var(--line);
+  padding:3cqw;display:grid;grid-template-columns:1fr 1fr;gap:3cqw;align-items:end}
+.slide h2{grid-column:1/-1;align-self:start;margin:0;font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-size:2.4cqw;font-weight:700}
+.mini{display:flex;align-items:flex-end;gap:.8cqw;height:13cqw}
+.mini i{flex:1;background:var(--bar);border-radius:3px 3px 0 0}
+.mini i.hot{background:var(--signal)}
+.slide .num{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:7cqw;line-height:.9}
+#s4 .cap{text-align:center}
+@container (max-width:620px){.slide{width:100%}.slide h2{font-size:4cqw}.mini{height:22cqw}.slide .num{font-size:12cqw}}
+
+/* Scene 5 */
+#s5{align-items:flex-start}
+#s5 .display{font-size:7cqw}
+.flow{display:flex;align-items:center;gap:2cqw;margin-top:3cqw;font-size:2.6cqw;font-weight:500}
+.flow span{opacity:0}
+.flow b{display:block;width:5cqw;height:2px;background:var(--signal);transform-origin:left;transform:scaleX(0)}
+@container (max-width:620px){#s5 .display{font-size:11cqw}.flow{font-size:5cqw}.flow b{width:8cqw}}
+
+/* Controls */
+.controls{display:flex;align-items:center;gap:12px;margin-top:14px}
+button{font:500 .95rem "IBM Plex Sans",system-ui,sans-serif;color:var(--surface);background:var(--ink);
+  border:0;border-radius:999px;padding:.55rem 1.1rem;cursor:pointer;min-width:5.5rem}
+button:focus-visible,input:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+input[type=range]{flex:1;accent-color:var(--signal)}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;min-width:4.5ch;text-align:right}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;padding:0;margin:12px 0 0}
+.rooms li{border-top:3px solid var(--line);padding-top:6px;color:var(--muted);font-size:.9rem;transition:border-color .2s,color .2s}
+.rooms li.on{border-color:var(--signal);color:var(--ink)}
+.direct{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);max-width:62ch}
+.direct strong{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Compile, don’t generate</h1>
+  <p class="lede">A 17-second explainer written entirely as code. Every number, colour and timing below lives in one config object, so any change you ask for is a single edit.</p>
+
+  <div class="stage" role="img" aria-label="Animated explainer: data becomes a checked chart, the chart becomes code-driven motion, and the clip lands in a slide.">
+    <section class="scene" id="s1">
+      <p class="display t1">You’re not generating video.</p>
+      <p class="display t2">You’re compiling it.</p>
+    </section>
+
+    <section class="scene" id="s2">
+      <p class="q">Which stations run empty before 9am on weekdays?</p>
+      <div class="chart" id="chart"></div>
+      <div class="hero">
+        <div class="num"><span id="count">0</span>%</div>
+        <p id="heroLabel"></p>
+      </div>
+      <p class="note">Sample data</p>
+    </section>
+
+    <section class="scene" id="s3">
+      <pre class="code" id="code"></pre>
+      <p class="cap">Every value on screen is a line you can change.</p>
+    </section>
+
+    <section class="scene" id="s4">
+      <div class="slide">
+        <h2>Morning availability, weekdays</h2>
+        <div class="mini" id="mini"></div>
+        <div class="num" id="slideNum"></div>
+      </div>
+      <p class="cap">The clip drops into the deck. Nothing to re-export.</p>
+    </section>
+
+    <section class="scene" id="s5">
+      <p class="display">Compile, don’t generate.</p>
+      <div class="flow"><span>Data</span><b></b><span>Motion</span><b></b><span>Edit</span></div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button id="play" type="button">Pause</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline">
+    <span class="time" id="time">0.0s</span>
+  </div>
+  <ol class="rooms" id="rooms"><li>Data room</li><li>Motion room</li><li>Edit room</li></ol>
+
+  <p class="direct"><strong>Direct it in words.</strong> Try asking for things like “hold the 38% one more second”, “draw the bars slower” or “make Quay teal instead of yellow”. Each one is a single change to the config.</p>
+</main>
+
+<script>
+// ── One source of truth. Every frame reads from here. ──
+const CONFIG = {
+  stations: ["Elm","Dock","Mill","Quay","Park","Ford"],
+  values:   [22, 31, 27, 38, 19, 24],     // % of weekday mornings empty (sample)
+  highlight: 3,                            // index of the hero station
+  drawOn: 0.9,                             // seconds per bar
+  stagger: 0.15,                           // seconds between bars
+  scenes: [                                // [start, end] in seconds
+    [0, 3], [3, 8.5], [8.5, 12], [12, 15], [15, 17]
+  ],
+  fade: 0.4
+};
+const TOTAL = CONFIG.scenes[CONFIG.scenes.length-1][1];
+const hero = CONFIG.values[CONFIG.highlight];
+const heroName = CONFIG.stations[CONFIG.highlight];
+
+// Build DOM from config
+const max = Math.max(...CONFIG.values);
+const chart = document.getElementById("chart");
+CONFIG.stations.forEach((s,i)=>{
+  const b=document.createElement("div");b.className="bar";
+  b.innerHTML=`<i style="height:${CONFIG.values[i]/max*100}%"></i><span>${s}</span>`;
+  chart.appendChild(b);
+});
+document.getElementById("heroLabel").textContent=`of weekday mornings at ${heroName} station end empty`;
+const mini=document.getElementById("mini");
+CONFIG.values.forEach((v,i)=>{const e=document.createElement("i");e.style.height=(v/max*100)+"%";if(i===CONFIG.highlight)e.className="hot";mini.appendChild(e)});
+document.getElementById("slideNum").textContent=hero+"%";
+const codeLines=[
+  `<span class="c">// the number the video is about</span>`,
+  `const hero = <span class="v">${hero}</span>;`,
+  `const drawOn = <span class="v">${CONFIG.drawOn}</span>;   <span class="c">// seconds per bar</span>`,
+  `const ease = <span class="v">"outQuart"</span>;`,
+  `highlight(<span class="v">"${heroName}"</span>);`
+];
+const code=document.getElementById("code");
+codeLines.forEach(l=>{const d=document.createElement("div");d.innerHTML=l;code.appendChild(d)});
+
+// Helpers
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const prog=(t,start,dur)=>clamp((t-start)/dur);
+const outQuart=x=>1-Math.pow(1-x,4);
+const outCubic=x=>1-Math.pow(1-x,3);
+const sceneEls=[...document.querySelectorAll(".scene")];
+const bars=[...chart.querySelectorAll(".bar i")];
+const count=document.getElementById("count");
+const lines=[...code.children];
+const flowSpans=[...document.querySelectorAll(".flow span")];
+const flowRules=[...document.querySelectorAll(".flow b")];
+const roomEls=[...document.querySelectorAll("#rooms li")];
+const enter=(el,p,dist=14)=>{const e=outCubic(p);el.style.opacity=e;el.style.transform=`translateY(${(1-e)*dist}px)`};
+
+function render(t){
+  // scene visibility
+  CONFIG.scenes.forEach(([a,b],i)=>{
+    const fin=prog(t,a,CONFIG.fade), fout=1-prog(t,b-CONFIG.fade,CONFIG.fade);
+    const last=i===CONFIG.scenes.length-1;
+    sceneEls[i].style.opacity=Math.min(fin,last?1:fout);
+    sceneEls[i].style.visibility=(t>=a&&(t<b||last))?"visible":"hidden";
+  });
+  // 1 · title
+  let u=t-CONFIG.scenes[0][0];
+  enter(sceneEls[0].querySelector(".t1"),prog(u,0.2,0.7));
+  enter(sceneEls[0].querySelector(".t2"),prog(u,0.9,0.7));
+  // 2 · data room
+  u=t-CONFIG.scenes[1][0];
+  enter(sceneEls[1].querySelector(".q"),prog(u,0.1,0.5));
+  bars.forEach((b,i)=>{
+    b.style.transform=`scaleY(${outQuart(prog(u,0.6+i*CONFIG.stagger,CONFIG.drawOn))})`;
+  });
+  const landed=0.6+(bars.length-1)*CONFIG.stagger+CONFIG.drawOn;
+  bars[CONFIG.highlight].style.background=u>landed?"var(--signal)":"var(--bar)";
+  const cp=prog(u,landed,1.2);
+  count.textContent=Math.round(outCubic(cp)*hero);
+  enter(sceneEls[1].querySelector(".hero"),prog(u,landed,0.5));
+  // 3 · motion room
+  u=t-CONFIG.scenes[2][0];
+  lines.forEach((l,i)=>{l.style.opacity=outCubic(prog(u,0.2+i*0.25,0.4))});
+  lines[1].style.background=u>1.8?"color-mix(in srgb,var(--signal) 28%,transparent)":"transparent";
+  enter(sceneEls[2].querySelector(".cap"),prog(u,1.9,0.5));
+  // 4 · edit room
+  u=t-CONFIG.scenes[3][0];
+  const sp=outCubic(prog(u,0,0.7));
+  const slide=sceneEls[3].querySelector(".slide");
+  slide.style.transform=`scale(${0.9+0.1*sp})`;slide.style.opacity=sp;
+  enter(sceneEls[3].querySelector(".cap"),prog(u,0.8,0.5));
+  // 5 · close
+  u=t-CONFIG.scenes[4][0];
+  enter(sceneEls[4].querySelector(".display"),prog(u,0.1,0.6));
+  flowSpans.forEach((s,i)=>{s.style.opacity=outCubic(prog(u,0.6+i*0.35,0.4))});
+  flowRules.forEach((r,i)=>{r.style.transform=`scaleX(${outCubic(prog(u,0.8+i*0.35,0.35))})`});
+  // room indicator
+  const room=t<CONFIG.scenes[1][0]?-1:t<CONFIG.scenes[2][0]?0:t<CONFIG.scenes[3][0]?1:t<CONFIG.scenes[4][0]?2:-1;
+  roomEls.forEach((r,i)=>r.classList.toggle("on",i===room));
+  // UI
+  scrub.value=Math.round(t/TOTAL*1000);
+  timeEl.textContent=t.toFixed(1)+"s";
+}
+
+// Playback
+const playBtn=document.getElementById("play"), scrub=document.getElementById("scrub"), timeEl=document.getElementById("time");
+let t=0, playing=true, last=null;
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick(now){
+  if(!playing){last=null;return}
+  if(last!==null)t+= (now-last)/1000;
+  last=now;
+  if(t>=TOTAL){t=TOTAL;playing=false;playBtn.textContent="Replay";render(t);return}
+  render(t);requestAnimationFrame(tick);
+}
+function play(){if(t>=TOTAL)t=0;playing=true;playBtn.textContent="Pause";last=null;requestAnimationFrame(tick)}
+function pause(){playing=false;playBtn.textContent="Play"}
+playBtn.addEventListener("click",()=>playing?pause():play());
+scrub.addEventListener("input",()=>{pause();t=scrub.value/1000*TOTAL;render(t)});
+
+if(reduce){t=7.5;playing=false;playBtn.textContent="Play";render(t)}
+else{render(0);requestAnimationFrame(tick)}
+</script>
+</body>
+</html>
